@@ -1,6 +1,6 @@
 id = "litematica_printer"
 name = "Litematica Printer"
-version = "7.2.3-h1"
+version = "7.2.3-26.3-h1"
 authors = ["aria1th (original)", "EatMyVenom (original)", "ItsTheLemon (Horizon port)"]
 license = "CC0-1.0"
 api = "0.2"
@@ -14,6 +14,6 @@ homepage = "https://github.com/ItsTheLemon/horizon-litematica-printer"
 litematica = "^0.29.2-h1"
 
 [native]
-game = "26.4.1"
-horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+game = "26.3"
+horizon = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
 mixins = "4b21053b491513f3991272cca1898e39889de06c"

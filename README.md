@@ -13,8 +13,11 @@ A port of the Fabric mod [Litematica Printer](https://github.com/aria1th/litemat
 | Minecraft | Made for | Release | File |
 | --- | --- | --- | --- |
 | **26.4.1** | Horizon Nightly 2026-12-24 (`ee172b7`) | [7.2.3-h1](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/tag/v7.2.3-h1) | [litematica_printer-7.2.3-h1.hmod](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/download/v7.2.3-h1/litematica_printer-7.2.3-h1.hmod) |
+| **26.3** | Horizon Nightly 2026-12-20 (`c666da0`) | [7.2.3-26.3-h1](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/tag/v7.2.3-26.3-h1) | [litematica_printer-7.2.3-26.3-h1.hmod](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/download/v7.2.3-26.3-h1/litematica_printer-7.2.3-26.3-h1.hmod) |
 
 Pick the file for the Horizon build you play on. Each file works only on the build it names.
+
+**About the 26.3 file:** Horizon's launcher builds native mods only for the newest Nightlies, which are all Minecraft 26.4.1 (checked on 24 December 2026). The 26.3 file is for people who run their own developer build of Nightly 2026-12-20. With the normal launcher, take the 26.4.1 file.
 
 ## About
 
@@ -141,7 +144,7 @@ Taken in game with this port, on Minecraft 26.4.1.
 | inventoryCloseScreenAfterDone | off | Closes the container when it is filled. |
 | verifierFindInventoryContents | on | The verifier marks containers with wrong contents. |
 | printerFlippincactus | off | With a cactus in your hand, turns wrong blocks round and places nothing. |
-| printerBedrockBreaking | off | Breaks bedrock that does not belong, with pistons and redstone torches. Needs *printerBreakBlocks*. |
+| printerBedrockBreaking | off | Breaks bedrock that does not belong, with pistons and redstone torches. It places no new blocks while this is on. |
 
 </details>
 
@@ -184,7 +187,7 @@ Yes. Lower *easyPlaceModeDelay* or raise *easyPlaceModePrinterMaxBlocks*. If blo
 2. Put it in the `horizon-native-mods` folder of your instance and turn it on in the Horizon launcher.
 3. Start the game. The launcher builds the mod and asks you to allow native code. Native mods run with your user rights, so only allow ones you trust. All the source is here to read.
 
-**Build it yourself:** `horizon-launcher native-build path/to/horizon-litematica-printer`. The `main` branch is for Minecraft 26.4.1.
+**Build it yourself:** `horizon-launcher native-build path/to/horizon-litematica-printer`. The `main` branch is for Minecraft 26.4.1, and the [`mc-26.3`](https://github.com/ItsTheLemon/horizon-litematica-printer/tree/mc-26.3) branch is for 26.3.
 
 ## Credits
 

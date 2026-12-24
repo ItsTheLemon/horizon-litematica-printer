@@ -6,6 +6,8 @@
 
 A port of the Fabric mod [Litematica Printer](https://github.com/aria1th/litematica-printer) by **aria1th and EatMyVenom** to [Horizon](https://playhorizon.dev), the Rust rewrite of Minecraft: Java Edition.
 
+**This is a 1:1 port, not a lookalike.** It is translated from the original mod's own source code, not a new mod inspired by it. The goal is that you get the same mod people play on Fabric: the same features, the same screens and the same settings. Anything that still differs is listed under [Differences from the Fabric mod](#differences-from-the-fabric-mod).
+
 ![The schematic before printing](screenshots/before.jpg)
 
 ## Download

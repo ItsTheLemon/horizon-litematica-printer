@@ -32,7 +32,7 @@ pub fn start(n: &mut dyn Native, p: P) -> bool {
     if n.hardness(p) == 0.0 {
         return n.start_destroy(p, Dir::Up);
     }
-    if let Some(stack) = inv::best_tool(n, s).and_then(|i| inv::stacks(n.host()).get(i).cloned().flatten())
+    if let Some(stack) = inv::best_tool(n, s).and_then(|i| inv::stacks(n).get(i).cloned().flatten())
         && !inv::swap_to(n, &stack)
     {
         return false;

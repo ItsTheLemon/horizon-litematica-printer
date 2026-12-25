@@ -1,5 +1,6 @@
 //! `InventoryUtils` and `PlacementTracker`: which hotbar slot holds what, and how much of it is left once the
 //! placements under way are done.
+use litematica::compat::{HostExt as _, StackExt as _};
 use std::collections::{HashSet, VecDeque};
 use std::sync::{LazyLock, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -46,8 +47,8 @@ pub fn last_count() -> i32 {
     inv().last
 }
 type Stacks = Vec<Option<ItemStack>>;
-pub fn stacks(h: &dyn ClientHost) -> Stacks {
-    let mut l = pick::inventory(h);
+pub fn stacks(n: &dyn Native) -> Stacks {
+    let mut l = pick::inventory(n);
     l.truncate(36);
     l
 }
@@ -192,7 +193,7 @@ pub fn clear() {
     inv().clear();
 }
 pub fn tick(n: &dyn Native) {
-    let all = stacks(n.host());
+    let all = stacks(n);
     let creative = pick::creative(n.host());
     let mut i = inv();
     i.ticks += 1;
@@ -241,8 +242,9 @@ pub fn used_one(h: &dyn ClientHost) {
 
 // ---- finding items
 /// `getSlotWithStack(player, stack)`.
-pub fn slot_of(h: &dyn ClientHost, s: &ItemStack) -> Option<usize> {
-    let all = stacks(h);
+pub fn slot_of(n: &dyn Native, s: &ItemStack) -> Option<usize> {
+    let h = n.host();
+    let all = stacks(n);
     let creative = pick::creative(h);
     let same = |c: &ItemStack| c.same_item(s);
     let find = |f: &dyn Fn(&ItemStack) -> bool| all.iter().position(|c| c.as_ref().is_some_and(f));
@@ -277,15 +279,15 @@ pub fn stack_for(n: &dyn Native, s: St, p: P) -> Option<ItemStack> {
         return one(if o::PRINTER_LIT_PORTAL_USE_FIRECHARGE.on() { "fire_charge" } else { "flint_and_steel" });
     }
     let stack = if x::water_source(s) && o::PRINTER_PLACE_ICE.on() { one("ice") } else { pick::build_item(n, s, Some(p)) };
-    if o::PRINTER_PRINT_DIRT_VARIANTS.on() && matches!(s.id(), "farmland" | "dirt_path") && !can_pick_item(h, stack.as_ref()) {
+    if o::PRINTER_PRINT_DIRT_VARIANTS.on() && matches!(s.id(), "farmland" | "dirt_path") && !can_pick_item(n, stack.as_ref()) {
         return one("dirt");
     }
     stack
 }
 /// `canPickItem`.
-pub fn can_pick_item(h: &dyn ClientHost, s: Option<&ItemStack>) -> bool {
+pub fn can_pick_item(n: &dyn Native, s: Option<&ItemStack>) -> bool {
     let Some(s) = s else { return false };
-    pick::creative(h) || slot_of(h, s).is_some_and(|i| i < 9 || !o::EASY_PLACE_MODE_HOTBAR_ONLY.on())
+    pick::creative(n.host()) || slot_of(n, s).is_some_and(|i| i < 9 || !o::EASY_PLACE_MODE_HOTBAR_ONLY.on())
 }
 
 // ---- getting them into the hand
@@ -298,7 +300,7 @@ pub fn swap_to(n: &mut dyn Native, s: &ItemStack) -> bool {
         return false;
     }
     let creative = pick::creative(n.host());
-    let all = stacks(n.host());
+    let all = stacks(n);
     let now = selected(n.host());
     let hand = main_hand(n.host());
     let max = o::PRINTER_MAX_ITEM_CHANGES.i();
@@ -378,7 +380,7 @@ fn survival(n: &mut dyn Native, s: &ItemStack, all: &Stacks, creative: bool) -> 
         to = now;
         n.swap_hands();
     } else {
-        let Some(slot) = slot_of(n.host(), s) else { return false };
+        let Some(slot) = slot_of(n, s) else { return false };
         if slot < 9 {
             let known = inv().used.iter().find(|e| e.0 == slot).map(|e| e.1);
             if let Some(k) = known {
@@ -413,9 +415,10 @@ fn survival(n: &mut dyn Native, s: &ItemStack, all: &Stacks, creative: bool) -> 
     true
 }
 /// The first tool the test takes (`findItem`).
-pub fn find_tool(h: &dyn ClientHost, tag: &str) -> Option<ItemStack> {
+pub fn find_tool(n: &dyn Native, tag: &str) -> Option<ItemStack> {
+    let h = n.host();
     let fits = |s: &ItemStack| regular_tool(h, s) && id(h, s).ends_with(tag);
-    stacks(h).into_iter().flatten().chain(pick::held(h, true)).find(fits)
+    stacks(n).into_iter().flatten().chain(pick::held(h, true)).find(fits)
 }
 
 /// `BedrockBreaker.interactBlock`: the click itself. What it used up is remembered until the server answers.
@@ -440,7 +443,7 @@ pub fn interact(n: &mut dyn Native, k: litematica::native_api::Click) -> litemat
 /// `Breaker.getFastestToolSlot`: from the last slot to the first.
 pub fn best_tool(n: &dyn Native, s: St) -> Option<usize> {
     let mut best: Option<(usize, f32)> = None;
-    for (i, item) in stacks(n.host()).iter().enumerate().rev() {
+    for (i, item) in stacks(n).iter().enumerate().rev() {
         let Some(item) = item else { continue };
         let speed = n.mining_speed(item, s);
         let better = best.is_none_or(|b| speed > b.1 || speed == b.1 && !mod_api::ItemResource::of(item).damageable(n.host()));

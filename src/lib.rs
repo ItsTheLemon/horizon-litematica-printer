@@ -12,6 +12,7 @@ pub mod redstone;
 pub mod states;
 pub mod sync;
 
+use litematica::compat::HostExt as _;
 use std::sync::Mutex;
 
 use litematica::native_api::{Native, Used};
@@ -33,7 +34,7 @@ pub fn auto_enabled(n: &dyn Native) -> bool {
         && !o::PRINTER_OFF.on()
         && !o::PRINTER_ONLY_FAKE_ROTATION_MODE.on()
         && litematica::app::lock().mode != ToolMode::Rebuild
-        && n.host().current_screen().is_none()
+        && !n.host().in_screen()
         && n.can_act()
 }
 /// `isPrintingHeld`.
@@ -85,7 +86,7 @@ fn tick(n: &mut dyn Native) {
     }
     AUTO.lock().unwrap_or_else(|e| e.into_inner()).tick += 1;
     {
-        let now = n.host().client_session().client_level();
+        let now = n.host().client_level();
         let mut was = LEVEL.lock().unwrap_or_else(|e| e.into_inner());
         if *was != now {
             // `PacketSyncState` is reset on leaving a server, not between dimensions.

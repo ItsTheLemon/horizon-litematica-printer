@@ -1,4 +1,5 @@
 //! `Printer.doPrinterAction` and what it calls: the walk over the blocks in range.
+use litematica::compat::HostExt as _;
 use litematica::native_api::{Click, Native, Used, is_container};
 use litematica::pick;
 use litematica::pos::{Axis, Dir, P, SelBox, step};
@@ -34,7 +35,7 @@ pub fn pick_stack(n: &mut dyn Native, s: Option<&ItemStack>) -> bool {
     if o::USE_INVENTORY_CACHE.on() {
         return inv::swap_to(n, s);
     }
-    let all = inv::stacks(n.host());
+    let all = inv::stacks(n);
     pick::to_hand(n, pick::find_slot(&all, s), s);
     let hand = inv::main_hand(n.host());
     inv::exact(n.host(), hand.as_ref(), Some(s))
@@ -64,9 +65,9 @@ fn can_pick(n: &mut dyn Native, s: St, p: P) -> bool {
     if o::USE_INVENTORY_CACHE.on() && !inv::inv().items.is_empty() {
         return inv::swap_to(n, &stack);
     }
-    let ok = inv::can_pick_item(n.host(), Some(&stack));
+    let ok = inv::can_pick_item(n, Some(&stack));
     if !ok {
-        let why = if inv::slot_of(n.host(), &stack).is_some() { "not in hotbar" } else { "no slot" };
+        let why = if inv::slot_of(n, &stack).is_some() { "not in hotbar" } else { "no slot" };
         msg::debug(|| format!("Cannot pick block {} at {} because {why}", x::name_text(s), at(p)));
     }
     ok
@@ -75,7 +76,7 @@ fn one(h: &dyn ClientHost, id: &str) -> Option<ItemStack> {
     pick::stack_of(h, &format!("minecraft:{id}"), 1)
 }
 fn pick_tool(n: &mut dyn Native, kind: &str) -> bool {
-    let s = if pick::creative(n.host()) { one(n.host(), &format!("iron{kind}")) } else { inv::find_tool(n.host(), kind) };
+    let s = if pick::creative(n.host()) { one(n.host(), &format!("iron{kind}")) } else { inv::find_tool(n, kind) };
     pick_stack(n, s.as_ref())
 }
 /// After a click that used one: counted, held back, and slept over when the stack is empty.
@@ -150,7 +151,7 @@ fn slot_point(p: P, face: Dir, rows: usize, columns: usize, slot: usize) -> [f64
     }
 }
 fn empty_hand(n: &mut dyn Native) -> bool {
-    let all = inv::stacks(n.host());
+    let all = inv::stacks(n);
     let now = inv::selected(n.host());
     let empty = |i: &usize| all.get(*i).is_none_or(|s| s.is_none());
     if !empty(&now) {
@@ -169,7 +170,7 @@ fn exact_hand(n: &mut dyn Native, want: &ItemStack) -> bool {
     if pick::creative(n.host()) {
         return pick_stack(n, Some(want)) && matches(inv::main_hand(n.host()).as_ref(), Some(want));
     }
-    let all = inv::stacks(n.host());
+    let all = inv::stacks(n);
     let now = inv::selected(n.host());
     let has = |i: &usize| matches(all.get(*i).and_then(|s| s.as_ref()), Some(want));
     if !has(&now) {
@@ -262,7 +263,7 @@ fn fix_light(n: &mut dyn Native, cl: St, s: St, p: P) -> bool {
         }
         let steel = one(n.host(), "flint_and_steel");
         let charge = one(n.host(), "fire_charge");
-        let has = |s: &Option<ItemStack>| s.as_ref().is_some_and(|s| inv::slot_of(n.host(), s).is_some());
+        let has = |s: &Option<ItemStack>| s.as_ref().is_some_and(|s| inv::slot_of(n, s).is_some());
         let light = if pick::creative(n.host()) || has(&steel) { steel } else if has(&charge) { charge } else { None };
         if !pick_stack(n, light.as_ref()) || !click(n, on_top(p)) {
             return false;
@@ -309,7 +310,7 @@ fn candle_on_cake(n: &mut dyn Native, s: St, cl: St, p: P) -> bool {
 /// `updateSignText`: the schematic's text, sent as the front's.
 fn sign_text(n: &mut dyn Native, p: P) {
     let s = sch(p);
-    if !(x::wall_sign(s) || x::standing_sign(s)) || c::held(p, false) || c::cache().signs.contains(&p) || n.host().current_screen().is_some() {
+    if !(x::wall_sign(s) || x::standing_sign(s)) || c::held(p, false) || c::cache().signs.contains(&p) || n.host().in_screen() {
         return;
     }
     let Some(want) = litematica::app::lock().manager.world.tile(p).cloned() else { return };
@@ -961,7 +962,7 @@ fn tune(n: &mut dyn Native, g: &Pass, p: P, s: St, cl: St, done: i32) -> Option<
     None
 }
 fn no_axe(n: &mut dyn Native) -> bool {
-    let all = inv::stacks(n.host());
+    let all = inv::stacks(n);
     let now = inv::selected(n.host());
     let axe = |h: &dyn ClientHost, i: usize| all.get(i).and_then(|s| s.as_ref()).is_some_and(|s| inv::item_text(h, s.item()).ends_with("_axe"));
     if axe(n.host(), now) {
@@ -981,7 +982,7 @@ fn cart(n: &mut dyn Native, s: St, cl: St, p: P) -> bool {
     let below = step(p, Dir::Down, 1);
     let cart = one(n.host(), "minecart");
     let close = n.host().local_player().and_then(|e| e.entity().position(n.host())).is_some_and(|e| (0..3).map(|i| (e[i] - f64::from(p[i])).powi(2)).sum::<f64>() < 20.25);
-    if Dir::ALL.into_iter().any(|d| sch(step(below, d, 1)).id() == "tnt") || s.get("powered") == cl.get("powered") || !close || !inv::can_pick_item(n.host(), cart.as_ref()) {
+    if Dir::ALL.into_iter().any(|d| sch(step(below, d, 1)).id() == "tnt") || s.get("powered") == cl.get("powered") || !close || !inv::can_pick_item(n, cart.as_ref()) {
         return false;
     }
     let k = Click { pos: p, side: Dir::Up, at: [f64::from(p[0]) + 0.5, f64::from(p[1]) + 0.125, f64::from(p[2]) + 0.5] };
@@ -1176,7 +1177,7 @@ fn put(n: &mut dyn Native, g: &Pass, p: P, s: St, cl: St, done: i32) -> Step {
     }
     if s.id() == "nether_portal" && !cl.same_block(s) && n.portal_fits(p) {
         let under = cli(n, below);
-        let has = |i: &Option<ItemStack>| i.as_ref().is_some_and(|i| inv::slot_of(n.host(), i).is_some());
+        let has = |i: &Option<ItemStack>| i.as_ref().is_some_and(|i| inv::slot_of(n, i).is_some());
         let light = [one(n.host(), "fire_charge"), one(n.host(), "flint_and_steel")].into_iter().find(has).flatten();
         if light.is_none() || under.is_air() || !under.same_block(sch(below)) {
             return Next;

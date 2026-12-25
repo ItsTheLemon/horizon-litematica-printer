@@ -86,6 +86,6 @@ pub fn flush(n: &mut dyn litematica::native_api::Native) {
         n.chat_line(&c);
     }
     if let Some(b) = bar {
-        let _ = n.host_mut().show_action_bar(mod_api::Text::literal(b));
+        litematica::compat::show_action_bar(b);
     }
 }

@@ -199,7 +199,7 @@ fn pickaxe(n: &mut dyn Native) -> bool {
             return false;
         }
     }
-    let tool = inv::best_tool(n, want).and_then(|i| inv::stacks(n.host()).get(i).cloned().flatten());
+    let tool = inv::best_tool(n, want).and_then(|i| inv::stacks(n).get(i).cloned().flatten());
     let done = tool.is_some_and(|s| {
         msg::debug(|| format!("Swaps to Pickaxe {}", inv::stack_text(n.host(), Some(&s))));
         inv::swap_to(n, &s)
@@ -253,7 +253,7 @@ fn plan(n: &mut dyn Native, target: P) -> Option<Plan> {
 }
 /// `getPossiblePowerableTorchPosFace`.
 fn torch_spot(n: &dyn Native, target: P, piston_at: P, head: P) -> Option<(P, Dir, Option<P>)> {
-    let slimes = o::PRINTER_BEDROCK_BREAKING_USE_SLIMEBLOCK.on() && stack(n, "slime_block").is_some_and(|s| inv::slot_of(n.host(), &s).is_some());
+    let slimes = o::PRINTER_BEDROCK_BREAKING_USE_SLIMEBLOCK.on() && stack(n, "slime_block").is_some_and(|s| inv::slot_of(n, &s).is_some());
     let open = |p: P| p != target && p != head && free(n, p);
     let floor = |p: P| {
         let q = step(p, Dir::Down, 1);
@@ -433,7 +433,7 @@ pub fn run(n: &mut dyn Native, target: Option<P>, max: i32) -> i32 {
     if done >= max {
         return done;
     }
-    let have = |id: &str| stack(n, id).is_some_and(|s| inv::slot_of(n.host(), &s).is_some());
+    let have = |id: &str| stack(n, id).is_some_and(|s| inv::slot_of(n, &s).is_some());
     if !have("piston") || !have("redstone_torch") || litematica::st::block("minecraft:piston").and_then(|s| inv::best_tool(n, s)).is_none() {
         msg::unique(|| "[BedrockBreaking]Items is not prepared, requires Redstone torch, Piston block + haste2 + eff 5 diamond+ pickaxe.".into());
         return done;

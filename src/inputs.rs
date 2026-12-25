@@ -78,7 +78,7 @@ fn exact(n: &dyn Native, have: &Stack, want: &Stack, named: bool) -> bool {
 /// `matchStacks`: whether the player and what is wrong in the container make up for everything.
 fn enough(n: &dyn Native, want: &[Stack], have: &[Stack], named: bool) -> bool {
     let fits = |i: usize| have[i].is_some() && want[i].is_some() && alike(n, &want[i], &have[i], named) && count(&have[i]) <= count(&want[i]);
-    let mut pool: Vec<(Stack, u32)> = inv::stacks(n.host()).into_iter().filter(|s| s.is_some()).map(|s| (s.clone(), count(&s))).collect();
+    let mut pool: Vec<(Stack, u32)> = inv::stacks(n).into_iter().filter(|s| s.is_some()).map(|s| (s.clone(), count(&s))).collect();
     pool.extend((0..have.len()).filter(|i| have[*i].is_some() && !fits(*i)).map(|i| (have[i].clone(), count(&have[i]))));
     (0..want.len()).filter(|i| want[*i].is_some()).all(|i| {
         let mut need = count(&want[i]) - if fits(i) { count(&have[i]) } else { 0 };

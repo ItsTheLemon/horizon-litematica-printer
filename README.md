@@ -8,7 +8,7 @@ A port of the Fabric mod [Litematica Printer](https://github.com/aria1th/litemat
 
 **This is a 1:1 port, not a lookalike.** It is translated from the original mod's own source code, not a new mod inspired by it. The goal is that you get the same mod people play on Fabric: the same features, the same screens and the same settings. Anything that still differs is listed under [Differences from the Fabric mod](#differences-from-the-fabric-mod).
 
-![The schematic before printing](screenshots/before.jpg)
+![It builds the schematic from your inventory while you walk around it (sped up 2.5 times)](screenshots/print.gif)
 
 ## Download
 
@@ -52,8 +52,11 @@ This add-on places the blocks for you. You hold the use key and walk along the s
 
 Taken in game with this port, on Minecraft 26.4.1.
 
-![Walls going up](screenshots/during.jpg)
-*Walls going up*
+![Walls and floor placed by the mod](screenshots/end.jpg)
+*Walls and floor placed by the mod*
+
+![The schematic before printing](screenshots/start.jpg)
+*The schematic before printing*
 
 ![The printed part from outside](screenshots/after.jpg)
 *The printed part from outside*

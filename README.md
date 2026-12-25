@@ -14,6 +14,7 @@ A port of the Fabric mod [Litematica Printer](https://github.com/aria1th/litemat
 
 | Minecraft | Made for | Release | File |
 | --- | --- | --- | --- |
+| **26.4.1** | Horizon Nightly 2026-12-25 (`0342a42`) | [7.2.3-h2](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/tag/v7.2.3-h2) | [litematica_printer-7.2.3-h2.hmod](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/download/v7.2.3-h2/litematica_printer-7.2.3-h2.hmod) |
 | **26.4.1** | Horizon Nightly 2026-12-24 (`ee172b7`) | [7.2.3-h1](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/tag/v7.2.3-h1) | [litematica_printer-7.2.3-h1.hmod](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/download/v7.2.3-h1/litematica_printer-7.2.3-h1.hmod) |
 | **26.3** | Horizon Nightly 2026-12-20 (`c666da0`) | [7.2.3-26.3-h1](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/tag/v7.2.3-26.3-h1) | [litematica_printer-7.2.3-26.3-h1.hmod](https://github.com/ItsTheLemon/horizon-litematica-printer/releases/download/v7.2.3-26.3-h1/litematica_printer-7.2.3-26.3-h1.hmod) |
 
